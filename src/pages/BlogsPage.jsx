@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   X,
   Save,
+  HelpCircle,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { api, resolveAssetUrl } from '../api/client';
@@ -21,6 +22,9 @@ const initialForm = {
   content: '',
   category: 'MERN Stack',
   tags: '',
+  seoKeywords: '',
+  metaDescription: '',
+  faqs: [{ question: '', answer: '' }],
   author: 'Vivek Chaurasiya',
   externalLink: '',
   status: 'published',
@@ -89,6 +93,9 @@ export default function BlogsPage() {
         content: b.content || '',
         category: b.category || 'General',
         tags: Array.isArray(b.tags) ? b.tags.join(', ') : '',
+        seoKeywords: Array.isArray(b.seoKeywords) ? b.seoKeywords.join(', ') : '',
+        metaDescription: b.metaDescription || '',
+        faqs: Array.isArray(b.faqs) && b.faqs.length > 0 ? b.faqs : [{ question: '', answer: '' }],
         author: b.author || 'Vivek Chaurasiya',
         externalLink: b.externalLink || '',
         status: b.status || 'published',
@@ -108,12 +115,34 @@ export default function BlogsPage() {
     setCoverPreview(URL.createObjectURL(file));
   };
 
+  const handleAddFaq = () => {
+    setForm((p) => ({ ...p, faqs: [...p.faqs, { question: '', answer: '' }] }));
+  };
+
+  const handleFaqChange = (idx, field, value) => {
+    setForm((p) => ({
+      ...p,
+      faqs: p.faqs.map((item, i) => (i === idx ? { ...item, [field]: value } : item)),
+    }));
+  };
+
+  const handleRemoveFaq = (idx) => {
+    setForm((p) => ({
+      ...p,
+      faqs: p.faqs.length > 1 ? p.faqs.filter((_, i) => i !== idx) : [{ question: '', answer: '' }],
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title.trim() || !form.content.trim()) {
       toast.error('Title and Blog Content are required!');
       return;
     }
+
+    const cleanFaqs = form.faqs
+      .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+      .filter((f) => f.question && f.answer);
 
     setSaving(true);
     try {
@@ -124,6 +153,9 @@ export default function BlogsPage() {
       fd.append('content', form.content);
       fd.append('category', form.category.trim() || 'General');
       fd.append('tags', form.tags);
+      fd.append('seoKeywords', form.seoKeywords);
+      fd.append('metaDescription', form.metaDescription.trim());
+      fd.append('faqs', JSON.stringify(cleanFaqs));
       fd.append('author', form.author.trim() || 'Vivek Chaurasiya');
       fd.append('externalLink', form.externalLink.trim());
       fd.append('status', form.status);
@@ -177,11 +209,9 @@ export default function BlogsPage() {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-            Blog Posts
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">Blog Posts</h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Write articles with automatic SEO slugs, cover image upload, and rich formatting.
+            Write SEO articles with automatic slugs, keywords, FAQs, and Base64 cover images.
           </p>
         </div>
         <button
@@ -203,7 +233,7 @@ export default function BlogsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadBlogs()}
-            placeholder="Search by title, tag, or keyword..."
+            placeholder="Search by title, tag, or SEO keyword..."
             className="w-full pl-10 pr-24 py-2 rounded-[5px] border border-slate-200 text-sm focus:border-emerald-600 outline-none"
           />
           <button
@@ -233,7 +263,7 @@ export default function BlogsPage() {
         </div>
       </div>
 
-      {/* Create / Edit Blog Drawer / Section */}
+      {/* Create / Edit Blog Form */}
       {editorOpen && (
         <form
           onSubmit={handleSubmit}
@@ -262,7 +292,7 @@ export default function BlogsPage() {
                 required
                 value={form.title}
                 onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                placeholder="e.g. Scalable MERN Stack Architecture"
+                placeholder="e.g. Best Software Development Company in Lucknow & Noida"
                 className="w-full px-3.5 py-2.5 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none"
               />
             </div>
@@ -275,7 +305,7 @@ export default function BlogsPage() {
                 type="text"
                 value={form.slug}
                 onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
-                placeholder="scalable-mern-stack-architecture"
+                placeholder="best-software-development-lucknow-noida"
                 className="w-full px-3.5 py-2.5 rounded-[5px] border border-slate-300 text-sm font-code focus:border-emerald-600 outline-none"
               />
               {resolvedSlugPreview && (
@@ -293,7 +323,7 @@ export default function BlogsPage() {
                 type="text"
                 value={form.category}
                 onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                placeholder="MERN Stack / Flutter / Backend"
+                placeholder="Web Development / App Development / CRM / ERP"
                 className="w-full px-3.5 py-2.5 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none"
               />
             </div>
@@ -306,7 +336,20 @@ export default function BlogsPage() {
                 type="text"
                 value={form.tags}
                 onChange={(e) => setForm((p) => ({ ...p, tags: e.target.value }))}
-                placeholder="react, nodejs, mongodb"
+                placeholder="Lucknow, Noida, Website Development, MERN Stack"
+                className="w-full px-3.5 py-2.5 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-code font-bold uppercase text-slate-700 mb-1.5">
+                SEO Keywords (comma-separated)
+              </label>
+              <input
+                type="text"
+                value={form.seoKeywords}
+                onChange={(e) => setForm((p) => ({ ...p, seoKeywords: e.target.value }))}
+                placeholder="best developer in lucknow, software company in noida, freelance web developer"
                 className="w-full px-3.5 py-2.5 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none"
               />
             </div>
@@ -349,6 +392,19 @@ export default function BlogsPage() {
                   <option value="draft">Draft</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-code font-bold uppercase text-slate-700 mb-1.5">
+                SEO Meta Description
+              </label>
+              <input
+                type="text"
+                value={form.metaDescription}
+                onChange={(e) => setForm((p) => ({ ...p, metaDescription: e.target.value }))}
+                placeholder="Concise Google snippet description (140-160 chars)..."
+                className="w-full px-3.5 py-2.5 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none"
+              />
             </div>
           </div>
 
@@ -397,6 +453,62 @@ export default function BlogsPage() {
               value={form.content}
               onChange={(content) => setForm((p) => ({ ...p, content }))}
             />
+          </div>
+
+          {/* FAQs Builder */}
+          <div className="p-4 rounded-[5px] bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-emerald-600" />
+                <span className="text-xs font-code font-bold uppercase text-slate-800">
+                  Blog FAQs (Frequently Asked Questions for SEO)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddFaq}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add FAQ</span>
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {form.faqs.map((faq, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-[5px] bg-white border border-slate-200 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-code font-bold text-emerald-700">
+                      FAQ #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFaq(idx)}
+                      className="text-xs text-rose-600 hover:underline font-semibold cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={faq.question}
+                    onChange={(e) => handleFaqChange(idx, 'question', e.target.value)}
+                    placeholder="Question (e.g. What is the cost of website development in Lucknow?)"
+                    className="w-full px-3 py-2 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none"
+                  />
+                  <textarea
+                    rows={2}
+                    value={faq.answer}
+                    onChange={(e) => handleFaqChange(idx, 'answer', e.target.value)}
+                    placeholder="Clear SEO-friendly answer..."
+                    className="w-full px-3 py-2 rounded-[5px] border border-slate-300 text-sm focus:border-emerald-600 outline-none resize-none"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2">
@@ -468,6 +580,11 @@ export default function BlogsPage() {
                   <div className="text-[11px] font-code text-slate-400 truncate">/{blog.slug}</div>
                   <h3 className="text-base font-bold text-slate-900 line-clamp-2">{blog.title}</h3>
                   <p className="text-xs text-slate-600 line-clamp-2">{blog.excerpt}</p>
+                  {blog.faqs?.length > 0 && (
+                    <span className="inline-block px-2 py-0.5 rounded-[5px] bg-emerald-50 border border-emerald-200 text-[10px] font-code font-bold text-emerald-700">
+                      {blog.faqs.length} FAQs
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -556,9 +673,20 @@ export default function BlogsPage() {
               />
             )}
             <div
-              className="text-sm text-slate-700 leading-relaxed space-y-3"
+              className="blog-content text-sm text-slate-700 leading-relaxed"
               dangerouslySetInnerHTML={{ __html: previewBlog.content }}
             />
+            {previewBlog.faqs?.length > 0 && (
+              <div className="pt-4 border-t border-slate-200 space-y-2.5">
+                <h4 className="text-sm font-bold text-slate-900">Frequently Asked Questions</h4>
+                {previewBlog.faqs.map((faq, fIdx) => (
+                  <div key={fIdx} className="p-3 rounded-[5px] bg-slate-50 border border-slate-200">
+                    <div className="text-xs font-bold text-slate-900">{faq.question}</div>
+                    <div className="text-xs text-slate-600 mt-1">{faq.answer}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
