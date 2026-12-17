@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { api, resolveAssetUrl } from '../api/client';
+import { optimizeImageFile } from '../utils/imageOptimize';
 
 const CATEGORIES = ['All', 'Website', 'Software', 'App'];
 
@@ -109,7 +110,7 @@ export default function ProjectsPage() {
       fd.append('liveDemo', form.liveDemo.trim());
       fd.append('github', form.github.trim());
       if (imageFile) {
-        fd.append('image', imageFile);
+        fd.append('image', await optimizeImageFile(imageFile));
       }
 
       if (editingId) {

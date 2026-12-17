@@ -14,6 +14,7 @@ import {
 import { toast } from 'react-toastify';
 import { api, resolveAssetUrl } from '../api/client';
 import RichTextEditor from '../components/RichTextEditor';
+import { optimizeImageFile } from '../utils/imageOptimize';
 
 const initialForm = {
   title: '',
@@ -160,7 +161,7 @@ export default function BlogsPage() {
       fd.append('externalLink', form.externalLink.trim());
       fd.append('status', form.status);
       if (coverFile) {
-        fd.append('coverImage', coverFile);
+        fd.append('coverImage', await optimizeImageFile(coverFile));
       }
 
       if (editingSlug) {

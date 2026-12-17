@@ -42,11 +42,21 @@ export default function LoginPage() {
       <div className="w-full max-w-md bg-white rounded-[5px] border border-slate-200/90 shadow-lg p-6 sm:p-8 space-y-6">
         {/* Brand Logo */}
         <div className="flex flex-col items-center text-center space-y-3">
-          <img
-            src="/logo.png"
-            alt="Vivek Chaurasiya"
-            className="h-14 w-auto object-contain select-none"
-          />
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo.png?v=3"
+              alt="Vivek Chaurasiya"
+              className="h-14 w-auto object-contain select-none"
+            />
+            <div className="text-left leading-tight">
+              <div className="text-lg font-extrabold text-slate-900">
+                Vivek <span className="text-emerald-600">Chaurasiya</span>
+              </div>
+              <div className="text-[11px] font-code font-semibold uppercase tracking-wider text-slate-400">
+                MERN Stack Developer
+              </div>
+            </div>
+          </div>
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">Admin Panel</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">

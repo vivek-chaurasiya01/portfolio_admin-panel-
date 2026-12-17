@@ -199,4 +199,18 @@ export const api = {
         method: 'DELETE',
       }),
   },
+
+  reviews: {
+    listAdmin: (status) =>
+      request(`/api/reviews/admin${status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : ''}`),
+    updateStatus: (id, status) =>
+      request(`/api/reviews/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      }),
+    remove: (id) =>
+      request(`/api/reviews/${id}`, {
+        method: 'DELETE',
+      }),
+  },
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Edit3, Trash2, Image as ImageIcon, X, Save, CheckCircle2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { api, resolveAssetUrl } from '../api/client';
+import { optimizeImageFile } from '../utils/imageOptimize';
 
 const initialForm = {
   serviceNumber: '',
@@ -83,7 +84,7 @@ export default function ServicesPage() {
       fd.append('description', form.description.trim());
       fd.append('features', form.features);
       if (imageFile) {
-        fd.append('image', imageFile);
+        fd.append('image', await optimizeImageFile(imageFile));
       }
 
       if (editingId) {

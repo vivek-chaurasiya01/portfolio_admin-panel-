@@ -7,6 +7,7 @@ import {
   FolderGit2,
   CalendarCheck,
   Mail,
+  MessageSquareQuote,
   BarChart3,
   Menu,
   X,
@@ -25,6 +26,7 @@ const navItems = [
   { to: '/projects', label: 'Projects', icon: FolderGit2 },
   { to: '/demos', label: 'Book Demos', icon: CalendarCheck },
   { to: '/contacts', label: 'Contacts', icon: Mail },
+  { to: '/reviews', label: 'Client Reviews', icon: MessageSquareQuote },
   { to: '/reports', label: 'Reports & Charts', icon: BarChart3 },
   { to: '/profile', label: 'Profile', icon: User },
 ];
@@ -36,6 +38,7 @@ const routeTitles = {
   '/projects': { title: 'Featured Projects', subtitle: 'Manage portfolio projects, tech stack & links' },
   '/demos': { title: 'Book Demo Requests', subtitle: 'Track demo leads & email alert status' },
   '/contacts': { title: 'Contact Inquiries', subtitle: 'Review and respond to portfolio messages' },
+  '/reviews': { title: 'Client & Team Reviews', subtitle: 'Approve client or employee reviews for live display' },
   '/reports': { title: 'Reports & Analytics', subtitle: 'Date-filtered reports & CSV exports' },
   '/profile': { title: 'Admin Profile', subtitle: 'Manage your account details & password' },
 };
@@ -50,20 +53,30 @@ function SidebarContent({ collapsed = false, onClose, onLogout }) {
             collapsed ? 'justify-center' : 'justify-between px-1'
           }`}
         >
-          <Link to="/" className="flex items-center justify-center min-w-0">
+          <Link to="/" className="flex items-center justify-center gap-2.5 min-w-0">
             {collapsed ? (
-              <div
-                className="w-10 h-10 rounded-[5px] bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-xs"
-                title="Vivek Chaurasiya Admin"
-              >
-                V
-              </div>
-            ) : (
               <img
-                src="/logo.png"
-                alt="Vivek Chaurasiya"
-                className="h-12 w-auto max-w-[180px] object-contain select-none"
+                src="/icon.png?v=3"
+                alt="Vivek Chaurasiya Admin"
+                title="Vivek Chaurasiya Admin"
+                className="w-10 h-10 object-contain select-none"
               />
+            ) : (
+              <>
+                <img
+                  src="/logo.png?v=3"
+                  alt="Vivek Chaurasiya"
+                  className="h-10 w-auto object-contain select-none shrink-0"
+                />
+                <div className="leading-tight min-w-0">
+                  <div className="text-sm font-extrabold text-slate-900 truncate">
+                    Vivek <span className="text-emerald-600">Chaurasiya</span>
+                  </div>
+                  <div className="text-[10px] font-code font-semibold uppercase tracking-wider text-slate-400">
+                    Admin Panel
+                  </div>
+                </div>
+              </>
             )}
           </Link>
 

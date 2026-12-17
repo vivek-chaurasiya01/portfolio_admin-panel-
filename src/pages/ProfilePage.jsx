@@ -3,6 +3,7 @@ import { Save, Image as ImageIcon, User, Mail, Phone, Lock, ShieldCheck } from '
 import { toast } from 'react-toastify';
 import { api, resolveAssetUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { optimizeImageFile } from '../utils/imageOptimize';
 
 export default function ProfilePage() {
   const { admin, refreshProfile } = useAuth();
@@ -75,7 +76,7 @@ export default function ProfilePage() {
         fd.append('newPassword', form.newPassword.trim());
       }
       if (avatarFile) {
-        fd.append('avatar', avatarFile);
+        fd.append('avatar', await optimizeImageFile(avatarFile, { maxWidth: 512 }));
       }
 
       const res = await api.auth.updateProfile(fd);
